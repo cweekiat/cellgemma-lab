@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Cancers, One Tumour — asking an AI model which treatments cover both</title>
+<meta name="description" content="A research project using Google's CellGemma to ask whether one chemotherapy regimen covers both halves of a rare composite lymphoma. Written for people with no medical background.">
+<style>
+  :root{
+    --blue:#2b6cb0; --amber:#b7791f; --red:#c53030; --green:#2f855a;
+    --ink:#1a202c; --body:#2d3748; --mute:#718096; --line:#e2e8f0;
+    --bg:#ffffff; --panel:#f7fafc; --panel2:#edf2f7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --blue:#7aa7e0; --amber:#dba845; --red:#f08b8b; --green:#7bc39a;
+      --ink:#f0f4f8; --body:#cbd5e0; --mute:#8fa0b5; --line:#2d3748;
+      --bg:#14181f; --panel:#1b212b; --panel2:#222a36;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--body);
+    font:17px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px; margin:0 auto; padding:0 24px}
+  h1,h2,h3{color:var(--ink); line-height:1.25; letter-spacing:-.015em}
+  h1{font-size:clamp(2rem,5.2vw,3rem); margin:0 0 .4em; font-weight:800}
+  h2{font-size:clamp(1.4rem,3.4vw,1.85rem); margin:3em 0 .6em; font-weight:700}
+  h3{font-size:1.12rem; margin:2.2em 0 .4em; font-weight:650}
+  p{margin:0 0 1.15em}
+  a{color:var(--blue)}
+  strong{color:var(--ink); font-weight:650}
+
+  /* hero */
+  header{
+    padding:76px 0 56px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 100%);
+  }
+  .eyebrow{
+    font-size:.74rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--mute); font-weight:700; margin:0 0 1.4em;
+  }
+  .lede{font-size:1.2rem; color:var(--body); margin:0 0 1.6em}
+  .lede b{color:var(--ink)}
+  .tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:1.8em}
+  .tag{
+    font-size:.78rem; padding:5px 11px; border-radius:100px;
+    background:var(--panel2); color:var(--mute); font-weight:600;
+  }
+
+  /* callouts */
+  .note{
+    border-left:3px solid var(--blue); background:var(--panel);
+    padding:18px 22px; border-radius:0 8px 8px 0; margin:1.8em 0;
+  }
+  .note p:last-child{margin-bottom:0}
+  .note.warn{border-left-color:var(--amber)}
+  .note.stop{border-left-color:var(--red)}
+  .note .t{
+    display:block; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase;
+    font-weight:700; color:var(--mute); margin-bottom:.5em;
+  }
+
+  /* pull quote */
+  .pull{
+    font-size:1.22rem; line-height:1.5; color:var(--ink); font-weight:600;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    padding:1.3em 0; margin:2.2em 0; text-align:center;
+  }
+
+  /* cards */
+  .cards{display:grid; gap:14px; margin:1.8em 0}
+  @media(min-width:620px){ .cards.two{grid-template-columns:1fr 1fr} }
+  .card{background:var(--panel); border-radius:10px; padding:20px 22px; border:1px solid var(--line)}
+  .card h4{margin:0 0 .45em; font-size:1rem; color:var(--ink); font-weight:700}
+  .card p{margin:0; font-size:.95rem; color:var(--body)}
+  .card .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:25px; height:25px; border-radius:6px; background:var(--blue); color:#fff;
+    font-size:.8rem; font-weight:700; margin-right:9px; flex:none;
+  }
+  .card.g .n{background:var(--green)} .card.a .n{background:var(--amber)}
+  .card.r .n{background:var(--red)} .card.p .n{background:#6b46c1}
+
+  /* figure */
+  figure{margin:2.4em 0}
+  figure img{width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; display:block}
+  figcaption{font-size:.87rem; color:var(--mute); margin-top:.9em; line-height:1.6}
+
+  /* phases */
+  .phase{display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--line)}
+  .phase:last-child{border-bottom:none}
+  .phase .num{
+    flex:none; width:30px; height:30px; border-radius:50%; background:var(--panel2);
+    color:var(--ink); display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:.85rem;
+  }
+  .phase b{display:block; color:var(--ink); margin-bottom:.15em}
+  .phase span{font-size:.94rem}
+  .where{
+    font-size:.72rem; color:var(--mute); font-weight:650; text-transform:uppercase;
+    letter-spacing:.07em; margin-left:auto; flex:none; padding-top:5px;
+  }
+
+  /* glossary */
+  dl{margin:1.6em 0}
+  dt{color:var(--ink); font-weight:650; margin-top:1.1em}
+  dd{margin:.25em 0 0; font-size:.96rem}
+
+  footer{
+    margin-top:5em; border-top:1px solid var(--line); padding:36px 0 60px;
+    font-size:.9rem; color:var(--mute);
+  }
+  footer a{color:var(--mute); text-decoration:underline}
+  .btn{
+    display:inline-block; background:var(--blue); color:#fff; text-decoration:none;
+    padding:11px 20px; border-radius:8px; font-weight:650; font-size:.95rem; margin:4px 8px 4px 0;
+  }
+  .btn.ghost{background:transparent; color:var(--blue); border:1px solid var(--blue)}
+  hr{border:none; border-top:1px solid var(--line); margin:3em 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Computational research · hypothesis-generating only</p>
+    <h1>Two cancers, one tumour.<br>Does one treatment cover both?</h1>
+    <p class="lede">
+      Very rarely, a single tumour turns out to contain <b>two different cancers growing
+      side by side</b>. Treatment is designed for one cancer at a time — so what happens to
+      the other half? This project uses an AI model of human cells to work out
+      <b>which treatments are likely to cover both halves, and which may not</b>, before
+      anyone touches a laboratory.
+    </p>
+    <div class="tags">
+      <span class="tag">Composite lymphoma</span>
+      <span class="tag">Google CellGemma</span>
+      <span class="tag">Open source</span>
+      <span class="tag">No patient data required</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<h2>The situation, in plain words</h2>
+
+<p>
+  Imagine a garden with a single patch of weeds. You identify the weed, buy the right
+  weedkiller, and treat the patch. Now imagine that when you look closely, the patch is
+  actually <em>two different weeds</em> tangled together — and your weedkiller was only ever
+  tested on one of them.
+</p>
+
+<p>
+  That is a <strong>composite lymphoma</strong>. Two distinct cancers, each with its own
+  biology, occupying the same lymph node at the same time. This project looks at one
+  particular pairing:
+</p>
+
+<div class="cards two">
+  <div class="card">
+    <h4 style="color:var(--blue)">PMBCL</h4>
+    <p>Primary mediastinal B-cell lymphoma. A fast-growing cancer of B-cells — the immune
+    cells that make antibodies. The cancer cells are numerous and divide quickly.</p>
+  </div>
+  <div class="card">
+    <h4 style="color:var(--amber)">Nodular sclerosis Hodgkin</h4>
+    <p>A classical Hodgkin lymphoma. Strangely, its cancer cells make up
+    <strong>under 1–2%</strong> of the tumour — the rest is immune cells the cancer has
+    recruited and tamed.</p>
+  </div>
+</div>
+
+<p>
+  Each cancer on its own has a well-established treatment. Together, in one person, they are
+  rare enough that there is <strong>no clinical trial, no guideline, and very little
+  published evidence</strong> to say what the pair does to a treatment designed for one.
+</p>
+
+<h2>Why this question is hard to answer the normal way</h2>
+
+<p>The normal way to answer a medical question is to run a trial. That is closed here, for
+two separate reasons.</p>
+
+<div class="cards">
+  <div class="card r">
+    <h4><span class="n">1</span>The combination is too rare to study</h4>
+    <p>You cannot run a trial on a condition that appears in a handful of people worldwide.
+    There will never be enough participants. This is the permanent problem of rare disease:
+    the people who most need evidence are the least likely to get it.</p>
+  </div>
+  <div class="card a">
+    <h4><span class="n">2</span>The cells are almost impossible to collect</h4>
+    <p>Hodgkin cancer cells are large, fragile, and vastly outnumbered. The standard
+    technique for reading individual cells destroys most of them. Published studies often
+    recover a handful — or none at all.</p>
+  </div>
+</div>
+
+<p>
+  So the usual routes are blocked. What is <em>not</em> blocked is asking a different kind of
+  question: not "what happened to patients like this?" but
+  <strong>"what do these two kinds of cell do when you expose them to this drug?"</strong>
+  That question can be asked of a model.
+</p>
+
+<h2>Why CellGemma matters for cancer research</h2>
+
+<p>
+  Almost everything we know about how a drug affects a cell was learned by doing it: put the
+  drug on the cells, wait, measure what changed inside them. It works, but it is slow and
+  expensive, and the number of possible combinations — every cell type against every drug at
+  every dose — is far larger than anyone can test.
+</p>
+
+<p>
+  <strong>CellGemma is a model Google released in 2025 that learned from those experiments
+  at scale.</strong> It was trained on millions of individual human cells measured before and
+  after something was done to them: a drug added, a gene switched off, an immune signal
+  applied. From enough of these, it learned the underlying patterns well enough to predict
+  the result of a combination <em>nobody has run</em> — give it a cell and a treatment, and it
+  predicts which of the cell's genes get busier and which go quiet.
+</p>
+
+<p>
+  For common cancers that is a convenience: it helps you pick which experiments to run first.
+  <strong>For rare ones it is the difference between a starting point and nothing at all.</strong>
+  This project uses it in exactly that narrow way — not to decide anything about treatment,
+  but to take an unanswerable clinical question, turn it into a biological one, and produce a
+  <em>ranked shortlist of laboratory experiments worth doing</em>. The model proposes; a
+  laboratory still has to dispose.
+</p>
+
+<div class="pull">
+  The model is not being asked who gets better.<br>
+  It is being asked which experiment is worth doing next.
+</div>
+
+<h2>The actual question this project asks</h2>
+
+<p>
+  Standard treatment for the B-cell half is a combination of six drugs, given together. The
+  project takes each drug <em>separately</em>, at several strengths, and asks the model the
+  same thing each time:
+</p>
+
+<div class="note">
+  <span class="t">The whole study in one sentence</span>
+  <p>
+    When you expose the PMBCL-like cells and the Hodgkin-like cells to the same drug, do they
+    respond <strong>the same way</strong> — or does one half barely react?
+  </p>
+</div>
+
+<p>Both answers are useful, and that is deliberate:</p>
+
+<div class="cards two">
+  <div class="card g">
+    <h4>If both halves respond alike</h4>
+    <p>That supports the simple picture: one treatment plausibly covers the whole tumour, and
+    there is no hidden gap to chase.</p>
+  </div>
+  <div class="card a">
+    <h4>If one half barely responds</h4>
+    <p>That names a specific, testable gap — <em>this drug, this half</em> — which a
+    laboratory can then check directly. A lead, not a conclusion.</p>
+  </div>
+</div>
+
+<h2>The immune angle — and why it is the interesting one</h2>
+
+<p>
+  Here is the part that makes this pairing scientifically worth studying rather than merely
+  unlucky.
+</p>
+
+<p>
+  Cancers survive partly by hiding from the immune system. One of the commonest tricks is to
+  display a molecule called <strong>PD-L1</strong> on the cell surface. Think of it as a
+  forged permit: an immune T-cell inspects the suspicious cell, sees the permit, and stands
+  down. A class of drugs called <strong>checkpoint inhibitors</strong> (nivolumab is one)
+  works by tearing up the permit so the T-cell attacks after all.
+</p>
+
+<p>
+  Both of these cancers — independently — tend to acquire <strong>extra copies of the same
+  small stretch of chromosome 9</strong>. That stretch happens to contain the instructions for
+  making PD-L1. Two different cancers, the same genetic shortcut, the same forged permit.
+</p>
+
+<p>
+  That shared feature is why a checkpoint inhibitor is plausible for both halves at once, and
+  it is the premise the whole project rests on. So the project checks it is actually visible
+  in the data <em>before</em> spending any computing time — because if that signal is absent,
+  the data is wrong, and everything downstream would be noise dressed up as a finding.
+</p>
+
+<div class="note warn">
+  <span class="t">An honest complication</span>
+  <p>
+    Checkpoint inhibitors are antibodies — large proteins. CellGemma cannot simulate them, and
+    pretending otherwise would be the easiest way to produce a confident, wrong answer. So the
+    project does not try. Instead it simulates <strong>interferon-gamma</strong>, the immune
+    signal through which the drug's effect ultimately reaches the tumour cell. The real
+    question becomes: <em>is that signalling circuit intact in both halves?</em> — which is
+    both answerable and closer to what actually matters.
+  </p>
+</div>
+
+<figure>
+  <img src="img/hypothesis.png" alt="Six-panel diagram: one tumour containing two cancers; the shared 9p24.1 genetic feature; how a checkpoint inhibitor acts indirectly; and what matching versus diverging results would look like.">
+  <figcaption>
+    <strong>The hypothesis at a glance.</strong> <b>A</b> — one tumour, two cancers, plus the
+    immune cells the Hodgkin half recruits. <b>B</b> — the genetic feature both share.
+    <b>C</b> — why the immune drug has to be studied indirectly. <b>D &amp; E</b> — the two
+    possible shapes of the answer: bars that match (one treatment covers both) versus bars
+    that diverge (one half covered less well). <b>F</b> — what each outcome would actually be
+    good for. The bars show five broad things a cell can do: die, grow, become visible to the
+    immune system, respond to interferon, or activate survival machinery.
+  </figcaption>
+</figure>
+
+<h2>How the study runs</h2>
+
+<p>
+  Six stages, in order. Each one is designed so that it can fail — and failing early is the
+  point, because a pipeline that produces confident nonsense is worse than no pipeline at all.
+</p>
+
+<div class="phase">
+  <div class="num">0</div>
+  <div><b>Check the model knows what it is doing</b>
+  <span>Before trusting it on a rare disease, test it on drugs whose effects are textbook. If
+  it cannot reproduce known biology, stop here.</span></div>
+  <div class="where">Gate</div>
+</div>
+<div class="phase">
+  <div class="num">1</div>
+  <div><b>Get the two starting profiles</b>
+  <span>Rather than fight the cell-collection problem, use public cell lines grown from these
+  cancers decades ago — pure populations of exactly the cells that are hard to collect. No
+  patient material needed.</span></div>
+  <div class="where">Laptop</div>
+</div>
+<div class="phase">
+  <div class="num">2</div>
+  <div><b>Fit the translator to the right tissue</b>
+  <span>The model's output needs converting into numbers, and the shipped converters were
+  built for other tissues. This stage builds one for lymph node — and reports honestly if it
+  cannot be done.</span></div>
+  <div class="where">Laptop</div>
+</div>
+<div class="phase">
+  <div class="num">3</div>
+  <div><b>The chemotherapy comparison</b>
+  <span>Each drug, separately, at three strengths, on both halves. The core experiment.</span></div>
+  <div class="where">Cloud GPU</div>
+</div>
+<div class="phase">
+  <div class="num">4</div>
+  <div><b>The immune-signal comparison</b>
+  <span>Interferon-gamma and related signals — the indirect route to the checkpoint-inhibitor
+  question. Reported separately, never mixed with stage 3.</span></div>
+  <div class="where">Cloud GPU</div>
+</div>
+<div class="phase">
+  <div class="num">5</div>
+  <div><b>Two-target combinations</b>
+  <span>Hit the survival machinery and the immune-evasion machinery together, and see whether
+  the two halves still diverge.</span></div>
+  <div class="where">Cloud GPU</div>
+</div>
+
+<h2>Why this matters</h2>
+
+<div class="cards">
+  <div class="card g">
+    <h4><span class="n">✓</span>It gives rare-disease questions somewhere to start</h4>
+    <p>When a condition is too rare for a trial, the honest answer today is "we don't know."
+    This offers something better than nothing: a structured, reproducible way to turn an
+    unanswerable question into a short list of laboratory experiments ranked by how likely
+    they are to matter.</p>
+  </div>
+  <div class="card">
+    <h4><span class="n">✓</span>The method is not about one case</h4>
+    <p>Nothing here is specific to this pairing. Any tumour containing two meaningfully
+    different populations — which is most tumours, viewed closely enough — can be put through
+    the same pipeline by changing the starting profiles. The case is the worked example; the
+    method is the output.</p>
+  </div>
+  <div class="card a">
+    <h4><span class="n">✓</span>It is cheap, fast and fully reproducible</h4>
+    <p>Public data, open-source model, a few hours of rented GPU. No patient material, no
+    ethics approval, no laboratory. Anyone can re-run it and get the same answer — which is
+    exactly what the rare-disease literature is usually missing.</p>
+  </div>
+  <div class="card p">
+    <h4><span class="n">✓</span>A negative result is still a result</h4>
+    <p>If the model cannot do this, that is worth publishing too. "This approach does not
+    transfer to lymph-node tissue" is useful information in a field where failures are rarely
+    written up, and the project is built to report it rather than bury it.</p>
+  </div>
+</div>
+
+<h2>What this project is <em>not</em></h2>
+
+<p>
+  This matters as much as the rest, so it is stated plainly rather than buried in a footnote.
+</p>
+
+<div class="note stop">
+  <span class="t">Limits, stated up front</span>
+  <p>
+    <strong>It does not predict whether a treatment will work for anyone.</strong> The model
+    was never trained on patient outcomes — it has no link between a gene shifting and a
+    person getting better, and the project does not attempt one.
+  </p>
+  <p>
+    <strong>It is not medical advice and cannot inform a treatment decision.</strong> It is
+    computational research, written to generate laboratory hypotheses.
+  </p>
+  <p>
+    <strong>Cell lines are not people.</strong> Cells grown in plastic for decades have
+    drifted, and they come without the surrounding immune environment that matters a great
+    deal in Hodgkin lymphoma.
+  </p>
+  <p>
+    <strong>The real sample size is small.</strong> Three cell lines on one side, four on the
+    other. Not thousands of anything — and the project reports the spread between individual
+    lines rather than hiding it inside an average.
+  </p>
+  <p>
+    <strong>No individual's medical information is used or published here.</strong> Every
+    input is public reference data.
+  </p>
+</div>
+
+<h2>A few terms, defined once</h2>
+
+<dl>
+  <dt>Lymphoma</dt>
+  <dd>A cancer of the lymphatic system — part of the immune system. The cancer cells are
+  themselves immune cells that have gone wrong.</dd>
+
+  <dt>Composite lymphoma</dt>
+  <dd>Two different lymphomas present in the same tissue at the same time. Rare, and the
+  reason this project exists.</dd>
+
+  <dt>PD-L1 and checkpoint inhibitors</dt>
+  <dd>PD-L1 is the "don't attack me" badge a cancer cell displays to switch off an immune
+  T-cell. A checkpoint inhibitor blocks that signal so the T-cell attacks anyway.</dd>
+
+  <dt>Interferon-gamma</dt>
+  <dd>An alarm signal released by immune cells. It is how a freed T-cell actually changes the
+  behaviour of a tumour cell — which is why it stands in for the drug here.</dd>
+
+  <dt>Gene expression</dt>
+  <dd>Which of a cell's genes are currently switched on, and how strongly. Reading it is the
+  closest thing available to asking a cell what it is doing right now.</dd>
+
+  <dt>Cell line</dt>
+  <dd>Cancer cells taken from a patient decades ago and kept growing in a laboratory ever
+  since. Imperfect stand-ins, but public, consistent, and available to everyone.</dd>
+</dl>
+
+<hr>
+
+<h2>The code</h2>
+
+<p>
+  Everything is open source and runs end to end — including a notebook that executes on a free
+  cloud GPU, and a full offline test suite so the pipeline can be checked without a model or
+  an internet connection. Detailed documentation lives alongside the code.
+</p>
+
+<p>
+  <a class="btn" href="https://github.com/cweekiat/cellgemma-lab">View the repository</a>
+  <a class="btn ghost" href="03-research-plan.md">Read the research plan</a>
+</p>
+
+<footer>
+  <p>
+    Computational research. Hypothesis-generating only; not clinical guidance and not a basis
+    for any treatment decision. Built on
+    <a href="https://huggingface.co/google/cellgemma-e4b">CellGemma</a>, released by Google
+    under Apache&nbsp;2.0. No individual patient data is used or published.
+  </p>
+</footer>
+
+</div>
+</body>
+</html>

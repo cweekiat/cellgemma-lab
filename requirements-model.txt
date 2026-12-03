@@ -1,0 +1,9 @@
+# Cloud GPU: adds what is needed to actually load and run CellGemma.
+# Needs ~18 GB of GPU memory at full precision (bfloat16).
+-r requirements.txt
+transformers>=4.57
+huggingface_hub>=0.26
+safetensors>=0.4
+accelerate>=1.0
+# Only for 4-bit on an NVIDIA card. No Apple Silicon support.
+# bitsandbytes>=0.44

@@ -1,0 +1,6 @@
+# Laptop: development, preprocessing, scoring, dry runs, decoder retraining.
+# Everything here works on Apple Silicon without a GPU.
+numpy>=1.26
+torch>=2.2
+pandas>=2.0
+pytest>=7.4

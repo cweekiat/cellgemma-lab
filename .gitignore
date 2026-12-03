@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.venv/
+venv/
+
+# Run outputs and fitted decoders are reproducible; don't version them.
+results/
+decoders/
+
+# Large downloaded matrices (DepMap etc.) belong outside the repo.
+*.npz
+!tests/**/*.npz

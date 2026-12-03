@@ -1,0 +1,62 @@
+{
+  "4-hydroxycyclophosphamide": {
+    "note": "EPOCH 'C' - ACTIVE metabolite of cyclophosphamide",
+    "smiles": "C1COP(=O)(NC1O)N(CCCl)CCCl",
+    "source": "PubChem PUG-REST"
+  },
+  "bortezomib": {
+    "note": "proteasome inhibitor; strong stress/apoptosis signature",
+    "smiles": "B([C@H](CC(C)C)NC(=O)[C@H](CC1=CC=CC=C1)NC(=O)C2=NC=CN=C2)(O)O",
+    "source": "PubChem PUG-REST"
+  },
+  "cyclophosphamide": {
+    "note": "inactive prodrug form - do NOT use in vitro simulations",
+    "smiles": "C1CNP(=O)(OC1)N(CCCl)CCCl",
+    "source": "PubChem PUG-REST"
+  },
+  "dexamethasone": {
+    "note": "glucocorticoid; strong, well-known signature in lymphoid cells",
+    "smiles": "C[C@@H]1C[C@H]2[C@@H]3CCC4=CC(=O)C=C[C@@]4([C@]3([C@H](C[C@@]2([C@]1(C(=O)CO)O)C)O)F)C",
+    "source": "PubChem PUG-REST"
+  },
+  "doxorubicin": {
+    "note": "EPOCH 'H' (hydroxydaunorubicin) - anthracycline",
+    "smiles": "C[C@H]1[C@H]([C@H](C[C@@H](O1)O[C@H]2C[C@@](CC3=C2C(=C4C(=C3O)C(=O)C5=C(C4=O)C(=CC=C5)OC)O)(C(=O)CO)O)N)O",
+    "source": "PubChem PUG-REST"
+  },
+  "etoposide": {
+    "note": "EPOCH 'E' - topoisomerase II inhibitor",
+    "smiles": "C[C@@H]1OC[C@@H]2[C@@H](O1)[C@@H]([C@H]([C@@H](O2)O[C@H]3[C@H]4COC(=O)[C@@H]4[C@@H](C5=CC6=C(C=C35)OCO6)C7=CC(=C(C(=C7)OC)O)OC)O)O",
+    "source": "PubChem PUG-REST"
+  },
+  "panobinostat": {
+    "note": "HDAC inhibitor; the example used in Google's own model card",
+    "smiles": "CC1=C(C2=CC=CC=C2N1)CCNCC3=CC=C(C=C3)/C=C/C(=O)NO",
+    "source": "PubChem PUG-REST"
+  },
+  "prednisolone": {
+    "note": "EPOCH 'P' - active form of prednisone (prednisone is a prodrug)",
+    "smiles": "C[C@]12C[C@@H]([C@H]3[C@H]([C@@H]1CC[C@@]2(C(=O)CO)O)CCC4=CC(=O)C=C[C@]34C)O",
+    "source": "PubChem PUG-REST"
+  },
+  "prednisone": {
+    "note": "inactive prodrug form - do NOT use in vitro simulations",
+    "smiles": "C[C@]12CC(=O)[C@H]3[C@H]([C@@H]1CC[C@@]2(C(=O)CO)O)CCC4=CC(=O)C=C[C@]34C",
+    "source": "PubChem PUG-REST"
+  },
+  "ruxolitinib": {
+    "note": "JAK1/2 inhibitor; probes the JAK-STAT axis directly",
+    "smiles": "C1CCC(C1)[C@@H](CC#N)N2C=C(C=N2)C3=C4C=CNC4=NC=N3",
+    "source": "PubChem PUG-REST"
+  },
+  "sucrose": {
+    "note": "biologically inert reference molecule; a 'should do nothing' control",
+    "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O",
+    "source": "PubChem PUG-REST"
+  },
+  "vincristine": {
+    "note": "EPOCH 'O' (Oncovin) - microtubule poison",
+    "smiles": "CC[C@@]1(C[C@@H]2C[C@@](C3=C(CCN(C2)C1)C4=CC=CC=C4N3)(C5=C(C=C6C(=C5)[C@]78CCN9[C@H]7[C@@](C=CC9)([C@H]([C@@]([C@@H]8N6C=O)(C(=O)OC)O)OC(=O)C)CC)OC)C(=O)OC)O",
+    "source": "PubChem PUG-REST"
+  }
+}
